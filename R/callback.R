@@ -9,8 +9,7 @@
 block_callback <- function(
   top_line = TRUE,
   sys_time = NULL,
-  as_cran = NA,
-  github = FALSE
+  as_cran = NA
 ) {
   sys_time <- sys_time %||% Sys.time
   partial_line <- ""
@@ -21,9 +20,6 @@ block_callback <- function(
   line_started <- sys_time()
   now <- NULL
   prev_line <- ""
-  state_block <- ""
-  # state_title <- ""
-  state_lines <- character()
 
   # R may print a duration before emitting 'OK' when reporting
   # elapsed time when running tests; the behavior seems to depend
@@ -69,35 +65,6 @@ block_callback <- function(
       do_continuation(x)
     }
 
-    # writeLines(sprintf(
-    #   ">> %s %s %s",
-    #   state_block,
-    #   state,
-    #   strrep("-", getOption("width") - nchar(state_block) - nchar(state) - 6)
-    # ))
-
-    ## GitHub state resets when one of the statuses is present
-    if (state %in% c("NOTE", "WARNING", "ERROR")) {
-      if (state == state_block) {
-        state_lines <<- c(state_lines, x)
-      } else {
-        state_block <<- state
-        state_title <<- x
-        state_lines <<- character()
-      }
-    } else {
-      if (github && state_block %in% c("NOTE", "WARNING", "ERROR")) {
-        github_annotate(
-          state = state_block,
-          title = state_title,
-          message = state_lines
-        )
-      }
-      state_block <<- ""
-      state_title <<- ""
-      state_lines <<- character()
-    }
-
     prev_line <<- x
 
     ## NA_character_ can omit output
@@ -113,27 +80,6 @@ block_callback <- function(
 
     cat(xx, "\n", sep = "")
     flush(stdout())
-  }
-
-  github_annotate <- function(state, title, message) {
-    status <- switch(
-      state,
-      WARNING = "warning",
-      ERROR = "error",
-      NOTE = "notice",
-      stop("Unknown status")
-    )
-    escape <- function(x) {
-      x <- gsub("%", "%25", x)
-      x <- gsub("\r", "%0D", x)
-      x <- gsub("\n", "%0A", x)
-      x <- gsub(":", "%3A", x)
-      x <- gsub(",", "%2C", x)
-      x
-    }
-    title <- escape(gsub(sprintf("^\\*\\s|\\s...\\s%s$", state), "", title))
-    message <- paste0(escape(message), collapse = "%0A")
-    cat(sprintf("::%s title=%s::%s\n", status, title, message))
   }
 
   do_new_check <- function(x) {

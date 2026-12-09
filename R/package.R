@@ -93,7 +93,6 @@
 #'   environment variable. If that is not set, then `"never"` is used.
 #' @param env A named character vector, extra environment variables to
 #'   set in the check process.
-#' @param github Whether to enable GitHub annotations for the check results.
 #' @return An S3 object (list) with fields `errors`,
 #'   `warnings` and `notes`. These are all character
 #'   vectors containing the output for the failed check.
@@ -103,8 +102,6 @@
 #' @importFrom withr local_path with_dir
 #' @importFrom callr rcmd_safe
 #' @importFrom desc desc
-#' @examples
-#' stop("Oh no, this example failed")
 
 rcmdcheck <- function(
   path = ".",
@@ -119,9 +116,7 @@ rcmdcheck <- function(
     "RCMDCHECK_ERROR_ON",
     c("never", "error", "warning", "note")[1]
   ),
-  env = character(),
-  github = Sys.getenv("RCMDCHECK_GITHUB", "false") == "true",
-  foo
+  env = character()
 ) {
   error_on <- match.arg(error_on, c("never", "error", "warning", "note"))
 
@@ -167,8 +162,7 @@ rcmdcheck <- function(
       repos = repos,
       quiet = quiet,
       timeout = timeout,
-      env = env,
-      github = github
+      env = env
     )
   )
 
@@ -208,8 +202,7 @@ do_check <- function(
   repos,
   quiet,
   timeout,
-  env,
-  github
+  env
 ) {
   # if the pkg.Rcheck directory already exists, unlink it
   unlink(paste0(package, ".Rcheck"), recursive = TRUE)
@@ -240,9 +233,7 @@ do_check <- function(
     show_env_vars()
   }
 
-  callback <- if (!quiet) {
-    detect_callback(as_cran = "--as-cran" %in% args, github = github)
-  }
+  callback <- if (!quiet) detect_callback(as_cran = "--as-cran" %in% args)
   res <- rcmd_safe(
     "check",
     cmdargs = c(basename(targz), args),
