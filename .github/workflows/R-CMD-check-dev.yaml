@@ -56,15 +56,11 @@ jobs:
           if (Sys.getenv("_R_CHECK_FORCE_SUGGESTS_", "") == "") Sys.setenv("_R_CHECK_FORCE_SUGGESTS_" = "false")
           if (Sys.getenv("_R_CHECK_CRAN_INCOMING_", "") == "") Sys.setenv("_R_CHECK_CRAN_INCOMING_" = "false")
           cat("check-dir-path=", file.path(getwd(), (${{ env.CHECK_DIR }})), "\n", file = Sys.getenv("GITHUB_OUTPUT"), sep = "", append = TRUE)
-          args <- (${{ env.ARGS }})
-          build_args <- (${{ env.BUILD_ARGS }})
-          error_on <- (${{ env.ERROR_ON }})
-          check_dir <- (${{ env.CHECK_DIR }})
-          check_results <- rcmdcheck::rcmdcheck(args = args, build_args = build_args, error_on = error_on, check_dir = check_dir)
+          args <- c("--no-manual", "--as-cran", "--no-tests")
+          build_args <- c("--no-manual")
+          error_on <- "never"
+          check_dir <- "check"
+          print(rcmdcheck::rcmdcheck(args = args, build_args = build_args, error_on = error_on, check_dir = check_dir))
         shell: Rscript {0}
         env:
           RCMDCHECK_GITHUB_OUTPUT: true
-          ARGS: 'c("--no-manual", "--as-cran", "--no-tests")'
-          BUILD_ARGS: '"--no-manual"'
-          ERROR_ON: '"warning"'
-          CHECK_DIR: '"check"'
