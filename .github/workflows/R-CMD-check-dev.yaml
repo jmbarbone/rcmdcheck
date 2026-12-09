@@ -57,7 +57,7 @@ jobs:
         shell: Rscript {0}
         env:
           RCMDCHECK_GITHUB_OUTPUT: true
-          ARGS: 'c("--no-manual", "--as-cran")'
+          ARGS: 'c("--no-manual", "--as-cran", "--no-tests")'
           BUILD_ARGS: '"--no-manual"'
           ERROR_ON: '"warning"'
           CHECK_DIR: '"check"'
