@@ -192,5 +192,5 @@ github_annotate <- function(text, status) {
   }
   title <- escape(title)
   message <- escape(message)
-  cat(sprintf("::%s title=%s::%s\n", status, title, message))
+  cat(sprintf("\n::%s title=%s::%s\n", status, title, message))
 }
