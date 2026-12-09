@@ -8,6 +8,7 @@
   x,
   header = TRUE,
   test_output = getOption("rcmdcheck.test_output", FALSE),
+  extra_argument = NULL,
   ...
 )
 }

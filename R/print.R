@@ -13,6 +13,7 @@ print.rcmdcheck <- function(
   x,
   header = TRUE,
   test_output = getOption("rcmdcheck.test_output", FALSE),
+  extra_argument = NULL,
   ...
 ) {
   if (header) {
@@ -22,15 +23,19 @@ print.rcmdcheck <- function(
   }
 
   if (length(x$errors)) {
-    lapply(x$errors, print_entry, entry_style = "err")
+    bad_assignment <<- NULL
+    # lapply(x$errors, print_entry, entry_style = "err")
+    lapply(x$errors, github_annotate, status = "error")
   }
 
   if (length(x$warnings)) {
-    lapply(x$warnings, print_entry, entry_style = "warn")
+    # lapply(x$warnings, print_entry, entry_style = "warn")
+    lapply(x$warnings, github_annotate, status = "warning")
   }
 
   if (length(x$notes)) {
-    lapply(x$notes, print_entry, entry_style = "note")
+    # lapply(x$notes, print_entry, entry_style = "note")
+    lapply(x$notes, github_annotate, status = "notice")
   }
 
   if (install_failed(x$stdout)) {
@@ -154,4 +159,25 @@ summary_entry <- function(x, name) {
   } else {
     cat(red(paste(len, name, symbol$cross)))
   }
+}
+
+github_output <- function() {
+  isTRUE(as.logical(Sys.getenv("RCMDCHECK_GITHUB_OUTPUT", "false")))
+}
+
+github_annotate <- function(x, status) {
+  split <- regexpr("\\s...\\s(ERROR|WARNING|NOTE)\n", x)
+  title <- regmatches(x, split, invert = TRUE)[[1]][1]
+  message <- regmatches(x, split, invert = TRUE)[[1]][2]
+  escape <- function(x) {
+    x <- gsub("%", "%25", x)
+    x <- gsub("\r", "%0D", x)
+    x <- gsub("\n", "%0A", x)
+    x <- gsub(":", "%3A", x)
+    x <- gsub(",", "%2C", x)
+    x
+  }
+  title <- escape(title)
+  message <- escape(message)
+  cat(sprintf("::%s title=%s::%s\n", status, title, message))
 }
