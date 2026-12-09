@@ -14,7 +14,9 @@ rcmdcheck(
   repos = getOption("repos"),
   timeout = Inf,
   error_on = Sys.getenv("RCMDCHECK_ERROR_ON", c("never", "error", "warning", "note")[1]),
-  env = character()
+  env = character(),
+  github = Sys.getenv("RCMDCHECK_GITHUB", "false") == "true",
+  foo
 )
 }
 \arguments{
@@ -67,6 +69,8 @@ environment variable. If that is not set, then \code{"never"} is used.}
 
 \item{env}{A named character vector, extra environment variables to
 set in the check process.}
+
+\item{github}{Whether to enable GitHub annotations for the check results.}
 }
 \value{
 An S3 object (list) with fields \code{errors},
@@ -131,3 +135,6 @@ Note that \code{Config/rcmdcheck/ignore-inconsequential-notes} and the
 \verb{R CMD check} from a shell (or GUI) will not use them.
 }
 
+\examples{
+stop("Oh no, this example failed")
+}
