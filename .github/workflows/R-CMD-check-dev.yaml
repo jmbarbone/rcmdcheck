@@ -51,7 +51,7 @@ jobs:
       - name: rcmdcheck
         run: |
           ## --------------------------------------------------------------------
-          options(crayon.enabled = TRUE)
+          options(crayon.enabled = FALSE)
           cat("LOGNAME=", Sys.info()[["user"]], "\n", sep = "", file = Sys.getenv("GITHUB_ENV"), append = TRUE)
           if (Sys.getenv("_R_CHECK_FORCE_SUGGESTS_", "") == "") Sys.setenv("_R_CHECK_FORCE_SUGGESTS_" = "false")
           if (Sys.getenv("_R_CHECK_CRAN_INCOMING_", "") == "") Sys.setenv("_R_CHECK_CRAN_INCOMING_" = "false")
