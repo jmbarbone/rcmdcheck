@@ -53,7 +53,7 @@ jobs:
           if (Sys.getenv("_R_CHECK_FORCE_SUGGESTS_", "") == "") Sys.setenv("_R_CHECK_FORCE_SUGGESTS_" = "false")
           if (Sys.getenv("_R_CHECK_CRAN_INCOMING_", "") == "") Sys.setenv("_R_CHECK_CRAN_INCOMING_" = "false")
           cat("check-dir-path=", file.path(getwd(), (${{ env.CHECK_DIR }})), "\n", file = Sys.getenv("GITHUB_OUTPUT"), sep = "", append = TRUE)
-          check_results <- rcmdcheck::rcmdcheck(args = (${{ env.ARGS }}), build_args = (${{ env.BUILD_ARGS }}), error_on = (${{ env.ERROR_ON }}), check_dir = (${{ env.CHECK_DIR }})
+          check_results <- rcmdcheck::rcmdcheck(args = (${{ env.ARGS }}), build_args = (${{ env.BUILD_ARGS }}), error_on = (${{ env.ERROR_ON }}), check_dir = (${{ env.CHECK_DIR }}))
         shell: Rscript {0}
         env:
           RCMDCHECK_GITHUB: true
