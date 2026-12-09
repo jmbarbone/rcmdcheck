@@ -13,6 +13,7 @@ print.rcmdcheck <- function(
   x,
   header = TRUE,
   test_output = getOption("rcmdcheck.test_output", FALSE),
+  extra_argument = NULL,
   ...
 ) {
   if (header) {
@@ -21,16 +22,31 @@ print.rcmdcheck <- function(
     cat_line()
   }
 
+  github <- github_output()
+
   if (length(x$errors)) {
-    lapply(x$errors, print_entry, entry_style = "err")
+    bad_assignment <<- NULL
+    if (github) {
+      lapply(x$errors, github_annotate, status = "error")
+    } else {
+      lapply(x$errors, print_entry, entry_style = "err")
+    }
   }
 
   if (length(x$warnings)) {
-    lapply(x$warnings, print_entry, entry_style = "warn")
+    if (github) {
+      lapply(x$warnings, github_annotate, status = "warning")
+    } else {
+      lapply(x$warnings, print_entry, entry_style = "warn")
+    }
   }
 
   if (length(x$notes)) {
-    lapply(x$notes, print_entry, entry_style = "note")
+    if (github) {
+      lapply(x$notes, github_annotate, status = "notice")
+    } else {
+      lapply(x$notes, print_entry, entry_style = "note")
+    }
   }
 
   if (install_failed(x$stdout)) {
@@ -43,6 +59,7 @@ print.rcmdcheck <- function(
   for (fail in names(x$test_fail)) {
     cat_head("Test failures", fail)
     cat_line()
+    # TODO consider github annotations here
     cat(x$test_fail[[fail]])
     cat_line()
   }
@@ -154,4 +171,26 @@ summary_entry <- function(x, name) {
   } else {
     cat(red(paste(len, name, symbol$cross)))
   }
+}
+
+github_output <- function() {
+  isTRUE(as.logical(Sys.getenv("RCMDCHECK_GITHUB_OUTPUT", "false")))
+}
+
+github_annotate <- function(text, status) {
+  split <- regexpr("\\s...\\s(ERROR|WARNING|NOTE)\n", text)
+  splits <- regmatches(text, split, invert = TRUE)[[1L]]
+  title <- splits[1L]
+  message <- splits[2L]
+  escape <- function(x) {
+    x <- gsub("%", "%25", x)
+    x <- gsub("\r", "%0D", x)
+    x <- gsub("\n", "%0A", x)
+    x <- gsub(":", "%3A", x)
+    x <- gsub(",", "%2C", x)
+    x
+  }
+  title <- escape(title)
+  message <- escape(message)
+  cat(sprintf("\n::%s title=%s::%s\n", status, title, message))
 }

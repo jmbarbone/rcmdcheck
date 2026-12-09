@@ -1,0 +1,66 @@
+# Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
+# Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+#
+# NOTE: This workflow is overkill for most R packages and
+# check-standard.yaml is likely a better choice.
+# usethis::use_github_action("check-standard") will install it.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+name: R-CMD-check-dev.yaml
+
+permissions: read-all
+
+jobs:
+  R-CMD-check:
+    # runs-on: ${{ matrix.config.os }}
+    runs-on: ubuntu-latest
+
+    # name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+    name: ubuntu-latest (release)
+
+    # strategy:
+    #   fail-fast: false
+    #   matrix:
+    #     config:
+    #       - {os: ubuntu-latest,  r: 'release'}
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          # r-version: ${{ matrix.config.r }}
+          r-version: release
+          # http-user-agent: ${{ matrix.config.http-user-agent }}
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      - name: rcmdcheck
+        run: |
+          ## --------------------------------------------------------------------
+          options(crayon.enabled = FALSE)
+          cat("LOGNAME=", Sys.info()[["user"]], "\n", sep = "", file = Sys.getenv("GITHUB_ENV"), append = TRUE)
+          if (Sys.getenv("_R_CHECK_FORCE_SUGGESTS_", "") == "") Sys.setenv("_R_CHECK_FORCE_SUGGESTS_" = "false")
+          if (Sys.getenv("_R_CHECK_CRAN_INCOMING_", "") == "") Sys.setenv("_R_CHECK_CRAN_INCOMING_" = "false")
+          check_dir <- "check"
+          cat("check-dir-path=", file.path(getwd(), check_dir), "\n", file = Sys.getenv("GITHUB_OUTPUT"), sep = "", append = TRUE)
+          args <- c("--no-manual", "--as-cran", "--no-tests")
+          build_args <- c("--no-manual")
+          error_on <- "never"
+          print(rcmdcheck::rcmdcheck(args = args, build_args = build_args, error_on = error_on, check_dir = check_dir))
+        shell: Rscript {0}
+        env:
+          RCMDCHECK_GITHUB_OUTPUT: true
